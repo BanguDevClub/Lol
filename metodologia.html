@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Metodologia Oficial — LoL Historical Index (2012–2026)</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .meth-toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .meth-toc a {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .meth-toc a:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .meth-section {
+      margin-bottom: 18px;
+    }
+    .meth-section h2 {
+      margin: 0 0 10px;
+      font-size: 1.12rem;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .meth-section h3 {
+      margin: 16px 0 8px;
+      font-size: 0.96rem;
+      color: var(--cyan);
+    }
+    .meth-section p, .meth-section li {
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      line-height: 1.65;
+    }
+    .formula-box {
+      background: linear-gradient(135deg, rgba(200, 155, 60, 0.08), rgba(56, 189, 248, 0.06));
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-sm);
+      padding: 14px 18px;
+      margin: 12px 0;
+      font-family: ui-monospace, 'Cascadia Code', 'Fira Code', monospace;
+      font-size: 0.95rem;
+      color: var(--text);
+      overflow-x: auto;
+    }
+    .formula-box .formula-main {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--gold);
+      display: block;
+      margin-bottom: 6px;
+    }
+    .formula-box small {
+      font-family: 'Inter', system-ui, sans-serif;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .pipeline-step {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+    .pipeline-step .step-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .pipeline-step h4 {
+      margin: 0 0 6px;
+      font-size: 0.96rem;
+      color: var(--text);
+    }
+    .pipeline-step p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+    .callout {
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 3px solid var(--cyan);
+      padding: 12px 14px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin: 12px 0;
+      font-size: 0.86rem;
+      color: #e2e8f0;
+    }
+    .callout-gold {
+      background: rgba(245, 185, 66, 0.08);
+      border-left-color: var(--gold);
+    }
+    .example-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .example-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+    }
+    .example-card h4 {
+      margin: 0 0 8px;
+      color: var(--gold);
+      font-size: 0.95rem;
+    }
+    .example-card ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .example-card .example-total {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-weight: 700;
+      color: var(--emerald);
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">📖</div>
+        <div>
+          <h1>Metodologia Oficial — LoL Historical Index</h1>
+          <p>Pipeline Exponencial de 3 Etapas · Coeficiente Regional UEFA (CR / M_R) · Escala Unificada 80/20 (2012–2026)</p>
+        </div>
+      </div>
+      <div class="topbar-controls">
+        <a href="index.html" class="btn btn-gold" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
+          ← Voltar ao Ranking
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="meth-toc" aria-label="Índice da metodologia">
+      <a href="#visao-geral">1. Visão Geral &amp; Fontes</a>
+      <a href="#pipeline">2. Pipeline de 3 Etapas</a>
+      <a href="#exponencial">3. Fórmula Exponencial &amp; Travas</a>
+      <a href="#micro-desempate">4. Micro-Desempate (3%)</a>
+      <a href="#eras">5. Ajuste por Era (2.000 pts)</a>
+      <a href="#coeficiente-regional">6. Coeficiente Regional (CR / M_R)</a>
+      <a href="#equacao-unificada">7. Equação Unificada 80/20</a>
+      <a href="#regioes-individuais">8. Regiões Individuais &amp; Mundial</a>
+      <a href="#regras-jogadores">9. Elegibilidade, Eficiência &amp; Stats</a>
+    </nav>
+
+    <!-- 1. VISÃO GERAL E FONTES -->
+    <section id="visao-geral" class="card meth-section">
+      <h2>1. Visão Geral, Escopo e Fontes Oficiais</h2>
+      <p>
+        O <strong>LoL Historical Index</strong> consolida todo o histórico competitivo da primeira divisão mundial de League of Legends entre <strong>2012 e 2026</strong>, cobrindo <strong>16 circuitos oficiais</strong> (12 ligas regionais Tier-1 + 4 torneios internacionais), <strong>311 torneios auditados</strong> e <strong>3.470 jogadores únicos</strong> em bancos SQLite dedicados e unificados.
+      </p>
+      <div class="pipeline-grid">
+        <div class="pipeline-step">
+          <span class="step-tag">Fontes Obrigatórias</span>
+          <h4>Liquipedia &amp; Leaguepedia</h4>
+          <p>Todos os resultados, elencos, colocações oficiais e estatísticas por partida (GP, W, L, WR, KDA, KP%, CSPM, GPM, DPM) são extraídos exclusivamente das wikis oficiais seguindo o modelo de 3 telas da Liquipedia (Overview, Results e Statistics).</p>
+        </div>
+        <div class="pipeline-step">
+          <span class="step-tag">Torneios Incluídos (311)</span>
+          <h4>12 Ligas Tier-1 + 4 Internacionais</h4>
+          <p><strong>Regionais:</strong> CBLOL/LTA South, LCK, LPL, LEC/EU LCS, LCS/LTA North, APAC (LMS/PCS/LCP), VCS, LLA/LLN/CLS, LJL, TCL, LCL e OCE (OPL/LCO).<br/><strong>Internacionais:</strong> Worlds, MSI, First Stand e Esports World Cup (EWC).</p>
+        </div>
+        <div class="pipeline-step">
+          <span class="step-tag">Torneios Excluídos</span>
+          <h4>Filtro de Integridade Competitiva</h4>
+          <p>Excluímos segundas divisões (Circuito Desafiante, Academy, ERLs), torneios de promoção/acesso, Regional Finals/Season Finals sem todos os times, Superliga ABCDE, Rift Rivals e interconferências parciais (LTA Cross-Conference / Americas Cup).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. PIPELINE SEQUENCIAL -->
+    <section id="pipeline" class="card meth-section">
+      <h2>2. Arquitetura do Pipeline Sequencial (Sem Dependências Circulares)</h2>
+      <p>
+        Para comparar de forma justa um título da LCK com um título do CBLOL ou da LJL — e tornar o sistema imune a mudanças de formato ao longo dos anos (Fase de Grupos → Formato Suíço, entrada do MSI, EWC e First Stand) — o motor executa <strong>três etapas sequenciais</strong>:
+      </p>
+      <div class="pipeline-grid">
+        <div class="pipeline-step" style="border-color: rgba(244, 63, 94, 0.35);">
+          <span class="step-tag" style="color: var(--rose);">Etapa 1 · P_int</span>
+          <h4>Pontuação Internacional</h4>
+          <p>Calcula os pontos de cada equipe nos torneios internacionais encerrados do ano (Worlds, MSI, First Stand, EWC), aplicando o peso proporcional da era, o decaimento exponencial <code>(0,65)^k</code> e o micro-desempate oficial (≤ 3%).</p>
+        </div>
+        <div class="pipeline-step" style="border-color: rgba(56, 189, 248, 0.35);">
+          <span class="step-tag" style="color: var(--cyan);">Etapa 2 · CR e M_R</span>
+          <h4>Coeficiente Regional (UEFA)</h4>
+          <p>Agrupa os pontos da Etapa 1 por <code>region_id</code> e <code>year</code>, calcula a média de pontos por vaga em cada torneio, soma as médias do ano para obter o <strong>CR</strong> e normaliza pelo nº 1 do ano para gerar <strong>M_R ∈ [0,00 ; 1,00]</strong>.</p>
+        </div>
+        <div class="pipeline-step" style="border-color: var(--border-gold);">
+          <span class="step-tag">Etapa 3 · P_reg × M_R</span>
+          <h4>Regional Ponderado &amp; Total</h4>
+          <p>Calcula a pontuação base dos splits domésticos (teto de 500 pts/ano ÷ splits × <code>0,65^k</code>), multiplica pelo <strong>M_R</strong> da liga/ano correspondente e soma integralmente aos resultados internacionais do jogador ou organização.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. FÓRMULA EXPONENCIAL -->
+    <section id="exponencial" class="card meth-section">
+      <h2>3. Etapa 1 — Curva Exponencial e Travas Anti-Armadilha</h2>
+      <p>
+        Em vez de pesos arbitrários que quebram quando o formato muda, cada degrau de eliminação (<code>k</code>) segue uma curva geométrica com <strong>fator de retenção r = 0,65</strong>:
+      </p>
+      <div class="formula-box">
+        <span class="formula-main">P(k) = P_max × (0,65)^k</span>
+        <small>
+          <strong>P_max</strong> = teto de pontos do campeão do torneio naquela era · <strong>k = 0</strong> (Campeão), <strong>k = 1</strong> (Vice), <strong>k = 2</strong> (Semifinal)... · Cada fase avançada vale ~54% a mais do que a fase anterior, premiando constância em playoffs e mantendo o título como o maior salto da curva.
+        </small>
+      </div>
+
+      <h3>Tabela de Referência (Calendário Completo — Escala Anual de 2.000 pts)</h3>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Degrau (k)</th>
+              <th scope="col" class="num">🏆 Worlds (1.000)</th>
+              <th scope="col" class="num">🌐 MSI (550)</th>
+              <th scope="col" class="num">🔥 First Stand (250)</th>
+              <th scope="col" class="num">🇸🇦 EWC (200)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>1º Lugar (k = 0)</strong></td><td class="num"><strong>1.000</strong></td><td class="num"><strong>550</strong></td><td class="num"><strong>250</strong></td><td class="num"><strong>200</strong></td></tr>
+            <tr><td><strong>2º Lugar (k = 1)</strong></td><td class="num">650</td><td class="num">358</td><td class="num">163</td><td class="num">130</td></tr>
+            <tr><td><strong>3º Lugar / Semifinal (k = 2)</strong></td><td class="num">423 <small>(3º–4º)</small></td><td class="num">232 <small>(3º)</small></td><td class="num">106 <small>(3º–4º)</small></td><td class="num">85 <small>(3º–4º)</small></td></tr>
+            <tr><td><strong>4º Lugar — Dupla Elim. (k = 2,5)</strong></td><td class="num">—</td><td class="num">187 <small>(4º exato)</small></td><td class="num">—</td><td class="num">—</td></tr>
+            <tr><td><strong>Quartas / 5º–8º (k = 3)</strong></td><td class="num">275 <small>(5º–8º)</small></td><td class="num">151 <small>(5º–6º)</small></td><td class="num">—</td><td class="num">55 <small>(5º–8º)</small></td></tr>
+            <tr><td><strong>Fase Principal – Alto (k = 4)</strong></td><td class="num">179 <small>(Suíça 2–3 / 3º Grupo)</small></td><td class="num">98 <small>(7º–8º)</small></td><td class="num">45 <small>(5º / Piso)</small></td><td class="num">36 <small>(9º+ Grupos)</small></td></tr>
+            <tr><td><strong>Fase Principal – Médio (k = 5)</strong></td><td class="num">116 <small>(Suíça 1–3 / 4º Grupo)</small></td><td class="num">64 <small>(Play-In)</small></td><td class="num">—</td><td class="num">—</td></tr>
+            <tr><td><strong>Fase Principal – Baixo (k = 6)</strong></td><td class="num">75 <small>(Suíça 0–3)</small></td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+            <tr><td><strong>Play-In (k = 7)</strong></td><td class="num">49 <small>(17º+)</small></td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Travas Anti-Armadilha por Torneio</h3>
+      <ul>
+        <li><strong>Mapeamento por Degrau de Campanha (Worlds):</strong> No Formato Suíço (2023–2026), 2–3 (<code>k=4</code>) &gt; 1–3 (<code>k=5</code>) &gt; 0–3 (<code>k=6</code>) &gt; Play-In (<code>k=7</code>). Na Era de Grupos (2012–2022), 3º do grupo (<code>k=4</code>) &gt; 4º do grupo (<code>k=5</code>) &gt; Play-In (<code>k=7</code>). Assim, no <strong>Worlds 2026</strong>, a <strong>LOS</strong> (9º–11º, 2–3, <code>179 pts</code>) pontua muito à frente da <strong>Anyone's Legend</strong> (15º–16º, 0–3, <code>75 pts</code>).</li>
+        <li><strong>MSI (Dupla Eliminação):</strong> Como o MSI 2023–2026 define 3º e 4º lugares exatos, usamos <code>k = 2</code> para o 3º e o degrau intermediário <code>k = 2,5</code> para o 4º, respeitando a série MD5 vencida na chave inferior.</li>
+        <li><strong>First Stand (Regra do Piso):</strong> Na edição inaugural de 5 times (2025), ser 5º é terminar em último — não "Top 5". Por isso, pula o degrau <code>k = 3</code> e cai direto no piso <code>k = 4</code> (45 pts). Em 2026 (8 times), 5º–6º recebe o micro-desempate acima de 7º–8º dentro de <code>k = 4</code>.</li>
+        <li><strong>EWC (Torneio Curto):</strong> Segue a curva padrão até o Top 8 (<code>k = 3</code>) e aplica <code>k = 4</code> para eliminados na fase de grupos (9º+), diferenciando 9º–12º de 13º–16º via micro-desempate.</li>
+      </ul>
+    </section>
+
+    <!-- 4. MICRO-DESEMPATE -->
+    <section id="micro-desempate" class="card meth-section">
+      <h2>4. Modificador de Colocação Oficial (Micro-Desempate ≤ 3%)</h2>
+      <p>
+        Quando dois ou mais times caem no mesmo degrau <code>k</code>, mas a classificação oficial da Riot/Liquipedia os diferencia por saldo de mapas, Buchholz ou confronto direto (como 17º vs 18º vs 19º no Play-In do Worlds, ou 3º vs 4º na EWC), aplicamos um bônus determinístico limitado a no máximo <strong>3% de P_max</strong> (e travado em no máximo 25% da distância para o degrau imediatamente superior, impedindo qualquer ultrapassagem de degrau):
+      </p>
+      <div class="formula-box">
+        <span class="formula-main">B_desempate = min(0,03 × P_max , 0,25 × Δ_degrau) × (R_pior − R_oficial) / (R_pior − R_melhor)</span>
+        <small>Se todos os times no degrau <code>k</code> estiverem oficialmente empatados (<code>R_pior = R_melhor</code>), o bônus é <strong>0</strong>.</small>
+      </div>
+      <div class="callout">
+        <strong>Exemplos reais em 2026:</strong> No Play-In do Worlds 2026 (<code>k=7</code>, base 49 pts), 17º MVK recebe <strong>55,5 pts</strong> &gt; 18º FURIA <strong>52,3 pts</strong> &gt; 19º Cloud9 <strong>49,0 pts</strong> — sem nunca ameaçar o degrau <code>k=6</code> (75 pts). Na EWC 2026, o 3º lugar (Gen.G) recebe <strong>90,5 pts</strong> contra <strong>84,5 pts</strong> do 4º (T1).
+      </div>
+    </section>
+
+    <!-- 5. AJUSTE POR ERA -->
+    <section id="eras" class="card meth-section">
+      <h2>5. Ajuste Histórico de Pesos por Era (2.000 pts/ano)</h2>
+      <p>
+        Nos anos em que MSI, EWC ou First Stand ainda não existiam (ou foram cancelados, como o MSI 2020 pela pandemia), os <strong>2.000 pontos anuais</strong> são redistribuídos proporcionalmente entre os torneios disputados, preservando sempre a razão original (<strong>Worlds &gt; MSI &gt; First Stand &gt; EWC</strong>):
+      </p>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Era / Anos</th>
+              <th scope="col">Torneios Disputados</th>
+              <th scope="col" class="num">🏆 Worlds (P_max)</th>
+              <th scope="col" class="num">🌐 MSI (P_max)</th>
+              <th scope="col" class="num">🔥 First Stand (P_max)</th>
+              <th scope="col" class="num">🇸🇦 EWC (P_max)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>2012–2014 e 2020</strong></td><td>Apenas Worlds</td><td class="num"><strong>2.000</strong> <small>(100,0%)</small></td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+            <tr><td><strong>2015–2023 (exc. 2020)</strong></td><td>Worlds + MSI</td><td class="num"><strong>1.290</strong> <small>(64,5%)</small></td><td class="num"><strong>710</strong> <small>(35,5%)</small></td><td class="num">—</td><td class="num">—</td></tr>
+            <tr><td><strong>2024</strong></td><td>Worlds + MSI + EWC</td><td class="num"><strong>1.143</strong> <small>(57,1%)</small></td><td class="num"><strong>629</strong> <small>(31,4%)</small></td><td class="num">—</td><td class="num"><strong>228</strong> <small>(11,4%)</small></td></tr>
+            <tr><td><strong>2025–2026</strong></td><td>Calendário Completo</td><td class="num"><strong>1.000</strong> <small>(50,0%)</small></td><td class="num"><strong>550</strong> <small>(27,5%)</small></td><td class="num"><strong>250</strong> <small>(12,5%)</small></td><td class="num"><strong>200</strong> <small>(10,0%)</small></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. COEFICIENTE REGIONAL -->
+    <section id="coeficiente-regional" class="card meth-section">
+      <h2>6. Etapa 2 — Coeficiente Regional UEFA (CR e M_R)</h2>
+      <p>
+        Para evitar que regiões com mais vagas (como LCK e LPL, com 4 times no Worlds) inflacionem sua força por volume — e para medir com precisão o nível competitivo real de cada liga ano a ano — aplicamos o <strong>Método da Média por Vaga (estilo Coeficiente da UEFA)</strong>:
+      </p>
+      <div class="formula-box">
+        <span class="formula-main">CR(região, ano) = Σ_t [ (Σ P_times da região no torneio t) / N_times da região no torneio t ]</span>
+        <span class="formula-main" style="color: var(--cyan); font-size: 0.98rem;">M_R(região, ano) = CR(região, ano) / max_r CR(r, ano) &nbsp; ∈ [0,00 ; 1,00]</span>
+        <small>A região nº 1 do ano sempre recebe <strong>M_R = 1,00</strong>. Você pode consultar a matriz completa de 2012 a 2026 ao vivo na aba <strong>🌍 Hub Mundial</strong>.</small>
+      </div>
+      <ul>
+        <li><strong>Fusões e cisões históricas:</strong> Cada <code>region_id</code> respeita o formato oficial do ano (ex.: <strong>LTA</strong> unifica NA+BR em 2025 com <code>M_R = 0,24</code>; em 2024 e 2026, LCS e CBLOL voltam a ser calculados separadamente; VCS/LJL/OCE integram a <strong>LCP/APAC</strong> a partir de sua fusão).</li>
+        <li><strong>Anos sem vaga internacional (Provisório):</strong> Em anos sem representante internacional da liga (ex.: VCS 2021 pela COVID ou CBLOL 2012–2013), aplica-se fallback provisório (<code>is_provisional = true</code>) usando o ano válido mais próximo.</li>
+      </ul>
+    </section>
+
+    <!-- 7. EQUAÇÃO UNIFICADA 80/20 -->
+    <section id="equacao-unificada" class="card meth-section">
+      <h2>7. Etapa 3 — Equação Unificada 80/20 (Internacional + Regional Ponderado)</h2>
+      <p>
+        A pontuação de cada jogador ou organização soma <strong>100% integralmente</strong> seus resultados internacionais (sem multiplicador) com seus splits domésticos ponderados pelo <strong>M_R</strong> da liga/ano em que foram disputados:
+      </p>
+      <div class="formula-box">
+        <span class="formula-main">P_anual(jogador, a) = Σ_{t ∈ Int} P(t, k) + Σ_{s ∈ Reg} [ (500 / N_splits) × (0,65)^k × M_R(região_s, a) ]</span>
+        <small>
+          <strong>Proporção 80% / 20%:</strong> Teto internacional anual = <strong>2.000 pts</strong> · Teto regional anual = <strong>500 pts</strong> divididos igualmente pelos splits da liga no ano (2 splits = 250 pts por título; 3 splits = 166,7 pts por título).
+        </small>
+      </div>
+      <div class="example-grid">
+        <div class="example-card">
+          <h4>Exemplo A — Jogador na LCK 2026 (M_R = 1,00)</h4>
+          <ul>
+            <li>Campeão do Split 1 (<code>k=0</code>): <code>250 × 1,00 = 250,0 pts</code></li>
+            <li>3º lugar no Split 2 (<code>k=2</code>): <code>(250 × 0,65²) × 1,00 = 105,6 pts</code></li>
+            <li>Quartas no Worlds (<code>k=3</code>): <code>1.000 × 0,65³ = 274,6 pts</code></li>
+          </ul>
+          <div class="example-total">Total 2026: 630,2 pts</div>
+        </div>
+        <div class="example-card">
+          <h4>Exemplo B — Jogador no CBLOL 2026 (M_R = 0,32)</h4>
+          <ul>
+            <li>Campeão do Split 1 (<code>k=0</code>): <code>250 × 0,32 = 80,0 pts</code></li>
+            <li>Campeão do Split 2 (<code>k=0</code>): <code>250 × 0,32 = 80,0 pts</code></li>
+            <li>Suíça 2–3 no Worlds (<code>k=4</code>): <code>178,5 pts</code> (integral, sem penalidade!)</li>
+          </ul>
+          <div class="example-total">Total 2026: 338,5 pts</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. REGIÕES INDIVIDUAIS E CHECKBOX DO MUNDIAL -->
+    <section id="regioes-individuais" class="card meth-section">
+      <h2>8. Como Funciona em Cada Região Individual vs. Comparativo Mundial</h2>
+      <p>
+        O sistema exponencial ponderado por <strong>M_R</strong> agora vale como padrão em <strong>todas as 12 ligas individuais</strong> e no <strong>Comparativo Mundial</strong>:
+      </p>
+      <ul>
+        <li><strong>Checkboxes individuais em cada região:</strong> Ao selecionar qualquer liga no topo (ex.: 🇧🇷 Brasil, 🇰🇷 Coreia, 🇨🇳 China, 🇪🇺 Europa, 🇺🇸 NA), uma barra dedicada permite marcar ou desmarcar individualmente <strong>🏆 Mundial (Worlds)</strong>, <strong>🌐 MSI</strong>, <strong>🔥 First Stand</strong> e <strong>🇸🇦 EWC</strong>.</li>
+        <li><strong>Isolamento regional perfeito:</strong> Quando você marca o Mundial dentro do <strong>Brasil</strong>, entram <em>apenas</em> as campanhas de times brasileiros no Mundial (KaBuM, paiN, INTZ, LOUD, RED, FURIA, Vivo Keyd Stars, LOS etc.) — nunca misturando times de outras regiões. No <strong>Comparativo Mundial</strong>, todas as regiões se somam, unindo carreiras multirregionais completas (como <em>Josedeodo</em>, <em>Ruler</em>, <em>Impact</em>, <em>BrokenBlade</em>, <em>Caps</em> e <em>Maple</em>).</li>
+        <li><strong>Modo Clássico preservado no Modulador:</strong> Caso queira consultar a pontuação regional histórica original (<code>5 / 3 / 1 / +2 / +1</code>), basta abrir o botão <strong>⚙ Modular Pontuação &amp; Win Rate</strong> e selecionar o preset <em>Clássico Regional (5 / 3 / 1 / 2 / 1)</em>.</li>
+      </ul>
+    </section>
+
+    <!-- 9. ELEGIBILIDADE, EFICIÊNCIA E STATS -->
+    <section id="regras-jogadores" class="card meth-section">
+      <h2>9. Regras de Jogadores, Eficiência (Pts/Etapa) e Estatísticas</h2>
+      <ul>
+        <li><strong>Elegibilidade de Reservas (Trava 25%):</strong> Para evitar que um reserva sem jogos herde 1.000 pontos de um Mundial, jogadores fora dos 5 titulares só recebem os pontos da equipe se tiverem atuado em pelo menos <strong>25% das partidas da equipe</strong> (ou disputado partidas nos playoffs).</li>
+        <li><strong>Transferências no Meio do Ano:</strong> Cada split é vinculado ao par <code>(jogador, torneio)</code>. Se um jogador disputou o Split 1 na LCK (<code>M_R = 1,00</code>) e o Split 2 na LCS (<code>M_R = 0,42</code>), cada split usa o <code>M_R</code> exato da liga onde foi jogado.</li>
+        <li><strong>Duas equipes na mesma etapa:</strong> Caso um atleta atue por duas organizações no mesmo split, prevalece apenas a maior pontuação obtida.</li>
+        <li><strong>Consolidação de Nicks e Franquias:</strong> Jogadores que mudaram de nick são consolidados em um único <code>player_id</code> canônico em todos os 16 bancos. Para organizações, o Modulador permite alternar entre <em>Padrão</em> (rebrands oficiais + sister teams), <em>Estrito</em> e <em>Linhagem de Vaga</em>.</li>
+        <li><strong>Eficiência (Pontos / Etapa):</strong> Calculada individualmente dividindo a pontuação total pelas <strong>etapas efetivamente disputadas pelo próprio jogador</strong>, sem cortes mínimos artificiais.</li>
+        <li><strong>Taxa de Vitória (Win Rate) e Métricas de Jogo:</strong> Calculadas diretamente a partir das tabelas oficiais de <code>Statistics</code> da Liquipedia/Leaguepedia (exibindo tanto a <strong>Média Ponderada W/GP</strong> quanto a <strong>Média Aritmética</strong> das etapas no modal de perfil do jogador).</li>
+      </ul>
+      <div class="callout callout-gold" style="margin-top:16px;">
+        <strong>Transparência total:</strong> Todos os parâmetros (P_max de Worlds, MSI, First Stand, EWC, Teto Regional/Ano, Retenção <code>r</code>, Micro-Desempate, Ajuste de Era e Bônus de Win Rate) podem ser ajustados ao vivo no Modulador da página principal para testar cenários alternativos.
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>LoL Historical Index · Metodologia Oficial (2012–2026) · Liquipedia &amp; Leaguepedia</span>
+    <a href="index.html" style="color:var(--gold);text-decoration:none;font-weight:600;">← Voltar para o Ranking Interativo</a>
+  </footer>
+</body>
+</html>

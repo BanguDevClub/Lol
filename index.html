@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>LoL Historical Index — Global (12 Regiões + Worlds, MSI, EWC &amp; First Stand)</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" id="brand-mark" aria-hidden="true">BR</div>
+        <div>
+          <h1>LoL Historical Index</h1>
+          <p id="header-subtitle">CBLOL &amp; LTA South · 2012–2026 · Dados oficiais Liquipedia &amp; Leaguepedia</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="region-select-wrap">
+          <label for="region-select">Região</label>
+          <select id="region-select" aria-label="Selecionar região competitiva"></select>
+        </div>
+        <button type="button" id="toggle-modulator-btn" class="btn btn-gold" aria-expanded="false" aria-controls="modulator-panel">
+          ⚙ Modular Pontuação &amp; Win Rate
+        </button>
+        <button type="button" id="open-import-btn" class="btn">
+          🌍 Regiões / Importar JSON
+        </button>
+        <a href="metodologia.html" class="btn" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
+          📖 Metodologia
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Regional International Inclusion Bar (visible on individual regional leagues) -->
+    <section id="regional-intl-bar" class="card" style="padding:12px 16px;margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-color:var(--border-gold);">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;">
+        <span style="font-size:0.82rem;font-weight:600;color:var(--gold);">Somar resultados internacionais desta região:</span>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.84rem;cursor:pointer;color:var(--text);">
+          <input type="checkbox" id="reg-inc-worlds" checked /> 🏆 Mundial (Worlds)
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.84rem;cursor:pointer;color:var(--text);">
+          <input type="checkbox" id="reg-inc-msi" /> 🌐 MSI
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.84rem;cursor:pointer;color:var(--text);">
+          <input type="checkbox" id="reg-inc-fst" /> 🔥 First Stand
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.84rem;cursor:pointer;color:var(--text);">
+          <input type="checkbox" id="reg-inc-ewc" /> 🇸🇦 EWC
+        </label>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:0.78rem;color:var(--text-muted);">
+        <span id="reg-scoring-pill" class="badge badge-gold">Sistema Exponencial 80/20 × M_R</span>
+        <a href="metodologia.html" style="color:var(--cyan);text-decoration:none;font-weight:500;">Como funciona? →</a>
+      </div>
+    </section>
+    <!-- Live KPI Summary -->
+    <section class="kpi-grid" aria-label="Resumo histórico">
+      <article class="kpi-card highlight">
+        <span class="kpi-label">Organização Nº 1</span>
+        <span class="kpi-value" id="kpi-top-org">—</span>
+        <span class="kpi-sub" id="kpi-top-org-sub">—</span>
+      </article>
+      <article class="kpi-card highlight">
+        <span class="kpi-label">Jogador Nº 1</span>
+        <span class="kpi-value" id="kpi-top-player">—</span>
+        <span class="kpi-sub" id="kpi-top-player-sub">—</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Mais Marcante (Pts / Etapa)</span>
+        <span class="kpi-value" id="kpi-top-eff">—</span>
+        <span class="kpi-sub" id="kpi-top-eff-sub">—</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Etapas &amp; Base Auditada</span>
+        <span class="kpi-value" id="kpi-splits">—</span>
+        <span class="kpi-sub" id="kpi-entities">—</span>
+      </article>
+    </section>
+
+    <!-- Dynamic Scoring & Win Rate Modulator Panel -->
+    <section id="modulator-panel" class="modulator-panel" aria-label="Modulador de critérios de pontuação" hidden>
+      <div class="mod-header">
+        <h2>⚙ Modulador de Critérios, Taxa de Vitória &amp; Período</h2>
+        <button type="button" id="reset-modulator-btn" class="btn btn-ghost">↺ Restaurar Padrão Oficial</button>
+      </div>
+
+      <div class="preset-row" id="preset-row" aria-label="Presets de pontuação"></div>
+
+      <div class="mod-grid">
+        <div class="mod-control">
+          <div class="mod-control-head">
+            <label for="w-title">Título (Campeão)</label>
+            <output id="out-w-title">5 pts</output>
+          </div>
+          <input type="range" id="w-title" min="0" max="15" step="1" value="5" />
+        </div>
+
+        <div class="mod-control">
+          <div class="mod-control-head">
+            <label for="w-vice">Vice-campeão</label>
+            <output id="out-w-vice">3 pts</output>
+          </div>
+          <input type="range" id="w-vice" min="0" max="10" step="1" value="3" />
+        </div>
+
+        <div class="mod-control">
+          <div class="mod-control-head">
+            <label for="w-playoffs">Outros Playoffs</label>
+            <output id="out-w-playoffs">1 pt</output>
+          </div>
+          <input type="range" id="w-playoffs" min="0" max="5" step="1" value="1" />
+        </div>
+
+        <div class="mod-control">
+          <div class="mod-control-head">
+            <label for="w-reg1">1º Fase Regular</label>
+            <output id="out-w-reg1">2 pts</output>
+          </div>
+          <input type="range" id="w-reg1" min="0" max="6" step="1" value="2" />
+        </div>
+
+        <div class="mod-control">
+          <div class="mod-control-head">
+            <label for="w-reg2">2º Fase Regular</label>
+            <output id="out-w-reg2">1 pt</output>
+          </div>
+          <input type="range" id="w-reg2" min="0" max="5" step="1" value="1" />
+        </div>
+
+        <div class="mod-control">
+          <div class="mod-control-head">
+            <label for="w-wr">Bônus Taxa de Vitória (Máx.)</label>
+            <output id="out-w-wr">0 pts</output>
+          </div>
+          <input type="range" id="w-wr" min="0" max="25" step="1" value="0" />
+          <small>Escala linear de 45% até 75%+ de Win Rate (mín. 10 jogos).</small>
+        </div>
+
+        <div class="mod-control">
+          <div class="mod-control-head">
+            <label for="year-min">Recorte de Anos</label>
+            <output id="out-years">2012–2026</output>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="number" id="year-min" min="2012" max="2026" value="2012" style="width:100%" aria-label="Ano inicial" />
+            <span>até</span>
+            <input type="number" id="year-max" min="2012" max="2026" value="2026" style="width:100%" aria-label="Ano final" />
+          </div>
+        </div>
+
+        <div class="mod-control">
+          <div class="mod-control-head">
+            <label for="org-mode">Agrupamento de Orgs</label>
+          </div>
+          <select id="org-mode">
+            <option value="standard">Org + Equipes Irmãs (Padrão)</option>
+            <option value="strict">Marca Estrita (sem irmãs)</option>
+            <option value="lineage">Linhagem de Vagas (Leaguepedia)</option>
+          </select>
+          <small>Controla INTZ Red, KaBuM Black, vTi e vagas herdadas.</small>
+        </div>
+
+        <div class="mod-control">
+          <div class="mod-control-head">
+            <label for="sub-mode">Rotações nos Playoffs</label>
+          </div>
+          <select id="sub-mode">
+            <option value="allPlayed">Todos que jogaram Playoffs (Padrão)</option>
+            <option value="strict5">Estritamente Top-5 por jogos</option>
+          </select>
+          <small>Afeta rotações oficiais (ex.: Tockers 17-1, Shini 26-2).</small>
+        </div>
+
+        <div class="mod-control" style="grid-column: 1 / -1; border-color: var(--border-gold);">
+          <div class="mod-control-head" style="flex-wrap:wrap;gap:10px;">
+            <label>🌍 Sistema Global Exponencial de 3 Camadas — P(k) = P_max × r^k + Micro-Desempate</label>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:0.78rem;">
+              <label style="display:flex;align-items:center;gap:5px;color:var(--gold);cursor:pointer;">
+                <input type="checkbox" id="include-worlds-global" checked /> 🏆 Worlds
+              </label>
+              <label style="display:flex;align-items:center;gap:5px;color:var(--cyan);cursor:pointer;">
+                <input type="checkbox" id="include-msi-global" checked /> 🌐 MSI
+              </label>
+              <label style="display:flex;align-items:center;gap:5px;color:#fb923c;cursor:pointer;">
+                <input type="checkbox" id="include-fst-global" checked /> 🔥 First Stand
+              </label>
+              <label style="display:flex;align-items:center;gap:5px;color:var(--emerald);cursor:pointer;">
+                <input type="checkbox" id="include-ewc-global" checked /> 🇸🇦 EWC
+              </label>
+              <label style="display:flex;align-items:center;gap:5px;color:var(--text-muted);cursor:pointer;">
+                <input type="checkbox" id="include-regional-global" checked /> Ligas Regionais
+              </label>
+              <label style="display:flex;align-items:center;gap:5px;color:#c084fc;cursor:pointer;">
+                <input type="checkbox" id="era-adjust-global" checked /> Ajuste de Era (2.000/ano)
+              </label>
+              <label style="display:flex;align-items:center;gap:5px;color:var(--gold);cursor:pointer;">
+                <input type="checkbox" id="weighted-regional-global" checked /> Ponderar por M_R
+              </label>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:8px;">
+            <div>
+              <div class="mod-control-head"><label for="w-worlds-max">🏆 Worlds (P_max)</label><output id="out-w-worlds-max">1000 pts</output></div>
+              <input type="range" id="w-worlds-max" min="0" max="1500" step="50" value="1000" />
+            </div>
+            <div>
+              <div class="mod-control-head"><label for="w-msi-max">🌐 MSI (P_max)</label><output id="out-w-msi-max">550 pts</output></div>
+              <input type="range" id="w-msi-max" min="0" max="1000" step="25" value="550" />
+            </div>
+            <div>
+              <div class="mod-control-head"><label for="w-fst-max">🔥 First Stand (P_max)</label><output id="out-w-fst-max">250 pts</output></div>
+              <input type="range" id="w-fst-max" min="0" max="600" step="25" value="250" />
+            </div>
+            <div>
+              <div class="mod-control-head"><label for="w-ewc-max">🇸🇦 EWC (P_max)</label><output id="out-w-ewc-max">200 pts</output></div>
+              <input type="range" id="w-ewc-max" min="0" max="600" step="25" value="200" />
+            </div>
+            <div>
+              <div class="mod-control-head"><label for="w-reg-annual-max">🏛️ Regional/Ano</label><output id="out-w-reg-annual-max">500 pts</output></div>
+              <input type="range" id="w-reg-annual-max" min="0" max="1000" step="50" value="500" />
+            </div>
+            <div>
+              <div class="mod-control-head"><label for="w-decay-rate">Retenção (r)</label><output id="out-w-decay-rate">0.65</output></div>
+              <input type="range" id="w-decay-rate" min="0.50" max="0.85" step="0.01" value="0.65" />
+            </div>
+            <div>
+              <div class="mod-control-head"><label for="w-micro-pct">Micro-Desempate</label><output id="out-w-micro-pct">3.0%</output></div>
+              <input type="range" id="w-micro-pct" min="0" max="5" step="0.5" value="3" />
+            </div>
+          </div>
+          <small id="global-curve-preview" style="display:block;margin-top:6px;">Escala anual: 2.000 pts (Worlds 1000 · MSI 550 · FST 250 · EWC 200) · Curva Worlds: 1000 → 650 → 423 → 275 → 179 → 116 → 75 → 49 · Travas: MSI 4º (k=2,5), FST piso (k=4), EWC 9º+ (k=4).</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Section Tabs -->
+    <div class="tabs-bar" role="tablist" aria-label="Seções de análise">
+      <button type="button" role="tab" id="tab-visual" aria-selected="true" data-panel="panel-visual">📊 Gráficos &amp; Barras</button>
+      <button type="button" role="tab" id="tab-orgs" aria-selected="false" data-panel="panel-orgs">🏆 Organizações</button>
+      <button type="button" role="tab" id="tab-players" aria-selected="false" data-panel="panel-players">🎮 Jogadores</button>
+      <button type="button" role="tab" id="tab-h2h" aria-selected="false" data-panel="panel-h2h">⚔️ Comparador H2H</button>
+      <button type="button" role="tab" id="tab-audit" aria-selected="false" data-panel="panel-audit">📋 Auditoria (2012–2026)</button>
+      <button type="button" role="tab" id="tab-world" aria-selected="false" data-panel="panel-world">🌍 Hub Mundial</button>
+    </div>
+
+    <div id="table-sort-status" class="sr-only" role="status" aria-live="polite"></div>
+
+    <!-- PANEL 1: INTERACTIVE VISUALIZATIONS -->
+    <section id="panel-visual" role="tabpanel" aria-labelledby="tab-visual">
+      <div class="card">
+        <div class="card-toolbar">
+          <h2 id="visual-title">Ranking Visual — Organizações</h2>
+          <div class="toolbar-group">
+            <div class="segmented" id="visual-entity-switch" aria-label="Alternar entre Organizações e Jogadores">
+              <button type="button" class="active" data-entity="orgs">Organizações</button>
+              <button type="button" data-entity="players">Jogadores</button>
+            </div>
+            <div class="segmented" id="visual-chart-switch" aria-label="Escolher tipo de gráfico">
+              <button type="button" class="active" data-chart="stacked">Barras Empilhadas</button>
+              <button type="button" data-chart="vertical">Colunas por Métrica</button>
+              <button type="button" data-chart="efficiency">Eficiência (Pts/Tempo)</button>
+              <button type="button" data-chart="timeline">Evolução 2012–2026</button>
+              <button type="button" data-chart="scatter">Dispersão (PO × Títulos)</button>
+            </div>
+            <select id="visual-metric-select" aria-label="Métrica exibida no gráfico">
+              <option value="pts">Pontos Totais</option>
+              <option value="ptsPerSplit">Pontos / Etapa (Eficiência)</option>
+              <option value="activeSplits">Etapas Jogadas (Tempo)</option>
+              <option value="T">Títulos</option>
+              <option value="V">Vice-campeonatos</option>
+              <option value="totalPO">Presenças em Playoffs</option>
+              <option value="winRate">Taxa de Vitória (%)</option>
+              <optgroup id="player-stats-optgroup" label="Estatísticas Liquipedia (Jogadores)">
+                <option value="kda">KDA Médio</option>
+                <option value="dpm">DPM (Dano por Minuto)</option>
+                <option value="gpm">GPM (Ouro por Minuto)</option>
+                <option value="cspm">CSPM (Farm por Minuto)</option>
+                <option value="kp">KP% (Participação em Abates)</option>
+              </optgroup>
+            </select>
+            <select id="visual-limit-select" aria-label="Quantidade exibida">
+              <option value="10">Top 10</option>
+              <option value="15" selected>Top 15</option>
+              <option value="20">Top 20</option>
+              <option value="30">Top 30</option>
+            </select>
+          </div>
+        </div>
+        <div id="visual-chart-container"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: ORGANIZATIONS TABLE -->
+    <section id="panel-orgs" role="tabpanel" aria-labelledby="tab-orgs" hidden>
+      <div class="card">
+        <div class="card-toolbar">
+          <h2>Ranking Histórico de Organizações</h2>
+          <div class="toolbar-group">
+            <input type="search" id="org-search" placeholder="Filtrar organização..." aria-label="Filtrar organização" />
+            <select id="org-limit">
+              <option value="15" selected>Top 15</option>
+              <option value="30">Top 30</option>
+              <option value="999">Todas</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="orgs-table-caption">
+          <table class="data-table" id="orgs-table">
+            <caption id="orgs-table-caption">Clique em qualquer linha para abrir o histórico detalhado da organização. Cabeçalhos são ordenáveis.</caption>
+            <thead>
+              <tr>
+                <th scope="col" data-key="rank" data-type="number" aria-sort="ascending"><button type="button" aria-description="Ordenável">Pos.</button></th>
+                <th scope="col" data-key="name" data-type="string"><button type="button" aria-description="Ordenável">Organização</button></th>
+                <th scope="col" data-key="pts" data-type="number" class="num"><button type="button" aria-description="Ordenável">Total</button></th>
+                <th scope="col" data-key="activeSplits" data-type="number" class="num"><button type="button" aria-description="Ordenável">Etapas</button></th>
+                <th scope="col" data-key="ptsPerSplit" data-type="number" class="num"><button type="button" aria-description="Ordenável">Pts/Etapa</button></th>
+                <th scope="col" data-key="T" data-type="number" class="num"><button type="button" aria-description="Ordenável">Títulos</button></th>
+                <th scope="col" data-key="V" data-type="number" class="num"><button type="button" aria-description="Ordenável">Vices</button></th>
+                <th scope="col" data-key="PO" data-type="number" class="num"><button type="button" aria-description="Ordenável">Outros PO</button></th>
+                <th scope="col" data-key="R1" data-type="number" class="num"><button type="button" aria-description="Ordenável">1º Reg.</button></th>
+                <th scope="col" data-key="R2" data-type="number" class="num"><button type="button" aria-description="Ordenável">2º Reg.</button></th>
+                <th scope="col" data-key="winRate" data-type="number" class="num"><button type="button" aria-description="Ordenável">Win Rate</button></th>
+              </tr>
+            </thead>
+            <tbody id="orgs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 3: PLAYERS TABLE -->
+    <section id="panel-players" role="tabpanel" aria-labelledby="tab-players" hidden>
+      <div class="card">
+        <div class="card-toolbar">
+          <h2>Ranking Histórico de Jogadores</h2>
+          <div class="toolbar-group">
+            <input type="search" id="player-search" placeholder="Buscar nick ou equipe..." aria-label="Buscar jogador ou equipe" />
+            <select id="player-limit">
+              <option value="30" selected>Top 30</option>
+              <option value="60">Top 60</option>
+              <option value="999">Todos Pontuados</option>
+              <option value="ALL_DB" id="opt-all-db">Todos no Banco</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="players-table-caption">
+          <table class="data-table" id="players-table">
+            <caption id="players-table-caption">Clique em qualquer jogador para abrir o perfil completo no modelo Liquipedia (Overview, Results e Statistics — CBLOL &amp; LTA).</caption>
+            <thead>
+              <tr>
+                <th scope="col" data-key="rank" data-type="number" aria-sort="ascending"><button type="button" aria-description="Ordenável">Pos.</button></th>
+                <th scope="col" data-key="name" data-type="string"><button type="button" aria-description="Ordenável">Jogador</button></th>
+                <th scope="col">Equipes (com pontuação)</th>
+                <th scope="col" data-key="pts" data-type="number" class="num"><button type="button" aria-description="Ordenável">Total</button></th>
+                <th scope="col" data-key="activeSplits" data-type="number" class="num"><button type="button" aria-description="Ordenável">Etapas</button></th>
+                <th scope="col" data-key="gamesPlayed" data-type="number" class="num"><button type="button" aria-description="Ordenável">Jogos</button></th>
+                <th scope="col" data-key="ptsPerSplit" data-type="number" class="num"><button type="button" aria-description="Ordenável">Pts/Etapa</button></th>
+                <th scope="col" data-key="T" data-type="number" class="num"><button type="button" aria-description="Ordenável">Títulos</button></th>
+                <th scope="col" data-key="V" data-type="number" class="num"><button type="button" aria-description="Ordenável">Vices</button></th>
+                <th scope="col" data-key="PO" data-type="number" class="num"><button type="button" aria-description="Ordenável">Outros PO</button></th>
+                <th scope="col" data-key="R1" data-type="number" class="num"><button type="button" aria-description="Ordenável">1º Reg.</button></th>
+                <th scope="col" data-key="R2" data-type="number" class="num"><button type="button" aria-description="Ordenável">2º Reg.</button></th>
+                <th scope="col" data-key="winRate" data-type="number" class="num"><button type="button" aria-description="Ordenável">Win Rate</button></th>
+                <th scope="col" data-key="kda" data-type="number" class="num"><button type="button" aria-description="Ordenável">KDA</button></th>
+                <th scope="col" data-key="gpm" data-type="number" class="num"><button type="button" aria-description="Ordenável">GPM</button></th>
+                <th scope="col" data-key="dpm" data-type="number" class="num"><button type="button" aria-description="Ordenável">DPM</button></th>
+              </tr>
+            </thead>
+            <tbody id="players-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 4: HEAD-TO-HEAD COMPARATOR -->
+    <section id="panel-h2h" role="tabpanel" aria-labelledby="tab-h2h" hidden>
+      <div class="card">
+        <div class="card-toolbar">
+          <h2>Comparador Frente a Frente (Head-to-Head)</h2>
+          <div class="toolbar-group">
+            <div class="segmented" id="h2h-entity-switch">
+              <button type="button" class="active" data-entity="players">Jogadores</button>
+              <button type="button" data-entity="orgs">Organizações</button>
+            </div>
+          </div>
+        </div>
+        <div class="h2h-picker" id="h2h-picker"></div>
+        <div id="h2h-container"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 5: AUDIT TABLE -->
+    <section id="panel-audit" role="tabpanel" aria-labelledby="tab-audit" hidden>
+      <div class="card">
+        <div class="card-toolbar">
+          <h2>Tabela de Auditoria por Ano / Etapa (2012–2026)</h2>
+          <div class="toolbar-group">
+            <input type="search" id="audit-search" placeholder="Filtrar etapa ou equipe..." aria-label="Filtrar tabela de auditoria" />
+          </div>
+        </div>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="audit-table-caption">
+          <table class="data-table" id="audit-table">
+            <caption id="audit-table-caption">Registro auditado de todas as 30 etapas oficiais do circuito principal brasileiro.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Etapa</th>
+                <th scope="col">1º Regular (+2)</th>
+                <th scope="col">2º Regular (+1)</th>
+                <th scope="col">Campeão (+5)</th>
+                <th scope="col">Vice (+3)</th>
+                <th scope="col">Demais Times nos Playoffs (+1)</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 6: GLOBAL / MULTI-REGION HUB -->
+    <section id="panel-world" role="tabpanel" aria-labelledby="tab-world" hidden>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-toolbar">
+          <h2>📈 Coeficiente Regional (CR) &amp; Multiplicador de Força (M_R · 2012–2026)</h2>
+          <div class="toolbar-group">
+            <label for="cr-year-select" style="font-size:0.8rem;color:var(--text-muted);">Detalhar Temporada:</label>
+            <select id="cr-year-select" aria-label="Selecionar ano do Coeficiente Regional"></select>
+          </div>
+        </div>
+        <p id="cr-era-summary" style="margin-top:0;color:var(--text-muted);font-size:0.84rem;"></p>
+        <div class="table-wrapper" style="margin-bottom:16px;">
+          <table class="data-table" id="cr-year-table">
+            <thead>
+              <tr>
+                <th scope="col">Pos.</th>
+                <th scope="col">Região</th>
+                <th scope="col" class="num">🏆 Worlds (Média)</th>
+                <th scope="col" class="num">🌐 MSI (Média)</th>
+                <th scope="col" class="num">🔥 First Stand (Média)</th>
+                <th scope="col" class="num">🇸🇦 EWC (Média)</th>
+                <th scope="col" class="num">CR Total</th>
+                <th scope="col" class="num">Multiplicador (M_R)</th>
+              </tr>
+            </thead>
+            <tbody id="cr-year-tbody"></tbody>
+          </table>
+        </div>
+        <h3 style="font-size:0.9rem;margin:0 0 8px;color:var(--text-primary);">Matriz Histórica de Multiplicadores Regionais (M_R — 2012 a 2026)</h3>
+        <div class="table-wrapper">
+          <table class="data-table" id="cr-matrix-table">
+            <thead id="cr-matrix-thead"></thead>
+            <tbody id="cr-matrix-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-toolbar">
+          <h2>🌍 Arquitetura Multi-Região &amp; Comparativo Mundial</h2>
+          <button type="button" id="world-import-btn" class="btn btn-gold">+ Importar JSON de Nova Região</button>
+        </div>
+        <p style="margin-top:0;color:var(--text-muted);font-size:0.88rem;">
+          O motor estatístico deste site roda em 3 etapas sequenciais: Pontuação Internacional (ajuste por era + curva exponencial), Coeficiente Regional UEFA (CR / M_R) e Pontuação Regional Ponderada (500 pts/ano ÷ splits × M_R).
+        </p>
+        <div class="region-grid" id="region-cards-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Fontes oficiais: <a href="https://liquipedia.net/leagueoflegends/CBLOL" target="_blank" rel="noopener">Liquipedia CBLOL</a> · <a href="https://liquipedia.net/leagueoflegends/LoL_Champions_Korea" target="_blank" rel="noopener">Liquipedia LCK</a> · <a href="https://liquipedia.net/leagueoflegends/World_Championship" target="_blank" rel="noopener">Liquipedia Worlds</a> · <a href="https://lol.fandom.com/wiki/CBLOL" target="_blank" rel="noopener">Leaguepedia CBLOL</a> · <a href="https://lol.fandom.com/wiki/LCK" target="_blank" rel="noopener">Leaguepedia LCK</a> · <a href="https://lol.fandom.com/wiki/World_Championship" target="_blank" rel="noopener">Leaguepedia Worlds</a></span>
+    <span>Arquitetura modular preparada para Win Rate, ligas internacionais e comparativo mundial.</span>
+  </footer>
+
+  <!-- Native Modal Dialog: Career / Organization Drill-down -->
+  <dialog id="detail-dialog" closedby="any" aria-labelledby="detail-dialog-title">
+    <div class="dialog-head">
+      <h1 id="detail-dialog-title">Detalhes</h1>
+      <form method="dialog">
+        <button type="submit" class="btn btn-ghost" aria-label="Fechar">✕ Fechar</button>
+      </form>
+    </div>
+    <div class="dialog-body" id="detail-dialog-body"></div>
+  </dialog>
+
+  <!-- Native Modal Dialog: Import Region JSON -->
+  <dialog id="import-dialog" closedby="any" aria-labelledby="import-dialog-title">
+    <div class="dialog-head">
+      <h1 id="import-dialog-title">Importar Nova Região (JSON)</h1>
+      <form method="dialog">
+        <button type="submit" class="btn btn-ghost" aria-label="Fechar">✕ Fechar</button>
+      </form>
+    </div>
+    <div class="dialog-body">
+      <p style="margin:0;font-size:0.85rem;color:var(--text-muted);">
+        Carregue um arquivo <code>.json</code> ou cole o JSON seguindo o schema abaixo para adicionar ligas como <strong>LCK, LPL, LEC, LCS ou LCP</strong> e habilitar o Comparativo Mundial instantaneamente.
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+        <input type="file" id="import-file-input" accept=".json,application/json" />
+        <button type="button" id="download-schema-btn" class="btn">⬇ Baixar Template JSON</button>
+      </div>
+      <textarea id="import-json-text" rows="7" placeholder="Cole aqui o JSON da região..." style="width:100%;background:#050811;color:#f1f5f9;border:1px solid var(--border);border-radius:8px;padding:10px;font-family:monospace;font-size:0.78rem;"></textarea>
+      <div id="import-feedback" style="font-size:0.82rem;color:var(--gold);"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" id="confirm-import-btn" class="btn btn-gold">Importar e Ativar Região</button>
+      </div>
+      <details>
+        <summary style="cursor:pointer;font-size:0.82rem;color:var(--cyan);">Ver exemplo do schema JSON</summary>
+        <pre class="code-block" id="schema-preview"></pre>
+      </details>
+    </div>
+  </dialog>
+
+  <script type="module" src="./js/app.js?v=20261211b"></script>
+</body>
+</html>
